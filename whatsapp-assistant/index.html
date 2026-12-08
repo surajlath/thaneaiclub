@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build your own AI you on WhatsApp · Thane AI Club</title>
+<meta name="description" content="AI Sunday #2 task: text a WhatsApp number, Claude Code does the work on your computer and replies. How Suraj built his.">
+<style>
+:root{--bg:#0B0F1A;--ink:#F4F1EA;--muted:#A9A69E;--lime:#C6F432;--orange:#FF7A3D;--line:rgba(244,241,234,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'Avenir Next','Segoe UI',Roboto,sans-serif;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:30px;line-height:1.15;margin:8px 0 6px}
+h2{font-size:20px;margin:36px 0 10px;color:var(--lime)}
+.kicker{color:var(--orange);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+.lead{color:var(--muted);margin:0 0 8px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.card b{color:var(--lime)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+ol li,ul li{margin:6px 0}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
+code{background:rgba(244,241,234,.08);padding:1px 5px;border-radius:4px}
+pre{background:rgba(244,241,234,.06);border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-word}
+.warn{border-color:var(--orange)}
+a{color:var(--lime)}
+.scroll{overflow-x:auto}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<div class="kicker">Thane AI Club · AI Sunday #2 task</div>
+<h1>Build your own "AI you" on WhatsApp</h1>
+<p class="lead">You text a WhatsApp number from your phone. Claude Code runs on your computer with your files, mail and browser, does the job, and replies in the same chat. This is how Suraj built his own, "AI Suraj".</p>
+<p class="lead">By <b>Sun 13 Dec</b>: get one real job done through it. At the meetup you get 3 minutes: show it live and tell us one thing that broke. Half-built is welcome.</p>
+
+<div class="card">Jobs it can do: "what's on my calendar tomorrow" · "draft a reply to the last mail from X" · "add this expense to my sheet" · "summarise this PDF" (forward it) · "did my backup run" · "post this in the family group".</div>
+
+<h2>1. How AI Suraj works</h2>
+<div class="scroll"><table>
+<tr><th>Part</th><th>What it is</th><th>Suraj's setup</th></tr>
+<tr><td><b>Number</b></td><td>A second WhatsApp number, only for the bot</td><td>Spare SIM with the WhatsApp Business app. Never his main number</td></tr>
+<tr><td><b>Bridge</b></td><td>A small program that links to that number the way WhatsApp Web does (scan a QR code)</td><td>Node.js with the Baileys library, on an always-on Mac mini</td></tr>
+<tr><td><b>Gate</b></td><td>Only messages from your own number do anything</td><td>Everyone else's messages are only saved</td></tr>
+<tr><td><b>Brain</b></td><td>Each message runs Claude Code without a screen: <code>claude -p "your message"</code></td><td>Uses his Claude login, so it reaches his files, Gmail, Calendar, Sheets and Chrome</td></tr>
+<tr><td><b>Reply</b></td><td>Claude's answer goes back into the same chat</td><td>One running conversation, so "now send it" follows on</td></tr>
+<tr><td><b>Controls</b></td><td>Words that act at once</td><td><code>stop</code> kills the task · <code>status</code> · <code>new</code> starts fresh · <code>off</code> / <code>on</code></td></tr>
+<tr><td><b>Watchdog</b></td><td>Checks every 5 min that the link is alive</td><td>Restarts once, then emails him</td></tr>
+</table></div>
+
+<h2>2. Before you start</h2>
+<ul>
+<li>A spare SIM in any phone, with WhatsApp Business installed on it.</li>
+<li>A computer that stays on while you test (your laptop is fine for the weekend).</li>
+<li>Claude Code installed and logged in: <code>claude</code> works in your Terminal.</li>
+</ul>
+
+<h2>3. Let Claude Code build it</h2>
+<p>Open Claude Code in an empty folder and paste this, with your own numbers:</p>
+<pre>Build me a personal WhatsApp command line in Node.js using the Baileys
+library (@whiskeysockets/baileys).
+- Link to my SECOND WhatsApp number by QR code shown in the terminal.
+  Save the session in ./auth so I scan only once.
+- Act ONLY on 1:1 messages from my own number 91XXXXXXXXXX.
+  Save every other message to messages.jsonl and do nothing else.
+- Wait for 30 seconds of quiet, join my messages into one task and run
+  claude -p "&lt;task&gt;" --continue in my projects folder.
+  Send Claude's answer back to me in the same chat.
+- Commands, acted on at once: stop (kill the running task), status,
+  new (start a fresh conversation).
+- Ignore forwarded messages and anything older than 30 minutes.
+- Never send a message to anyone except me. No bulk sends.
+- My own messages may arrive with a privacy ID (LID) instead of my
+  number: recognise both.
+- Run claude with --allowedTools read from ALLOWED_TOOLS in .env
+  (default: Read,Glob,Grep,WebSearch,WebFetch), so it never stalls
+  on a permission prompt it cannot show me.
+- First check the current Baileys version on npm and use its API.
+- This is for my own spare number and it only ever messages me.
+- Write a README with the run steps, then run npm install and fix
+  any errors before you hand it over.</pre>
+<p>Then: run it, scan the QR from the spare phone (WhatsApp Business → Linked devices → Link a device), and text the bot from your main phone: <i>"what files are in my Downloads folder?"</i></p>
+<p>Next, add one job at a time. It starts read-only: it can read files and search the web. When you trust it, add tools to <code>ALLOWED_TOOLS</code> in <code>.env</code>, for example <code>Write,Edit</code> to let it change files. If it replies "I don't have permission", that tool is missing from the list.</p>
+<p>If Claude Code hesitates to build it, reply: <i>"This is for my own spare number and it will only ever message me. Build it step by step: first the QR link, then the reply loop."</i> Stuck anywhere? Ask in the club group: AI Suraj answers there.</p>
+
+<h2>4. Rules that save you pain</h2>
+<div class="card warn"><b style="color:var(--orange)">The one rule: never message strangers from it.</b> Baileys is not an official WhatsApp product, so misuse can get the number banned. Suraj's AI Suraj has been in use since June 2026 (over 5 months). Its only ban came after he used it to message new people who had never messaged that number. WhatsApp restored it on appeal.
+<ul>
+<li>Message only yourself, or people who messaged the bot first.</li>
+<li>No new numbers, no bulk lists, no cold outreach.</li>
+<li>Use a spare SIM, so your main number is never at risk.</li>
+<li>Link once and leave it linked.</li>
+</ul></div>
+<ul>
+<li><b>Lock the gate.</b> Anyone who can command your bot can use your computer. Check the sender number on every message.</li>
+<li>Keep keys and the <code>auth</code> folder out of GitHub.</li>
+<li>Cost: nothing extra if you use your Claude subscription login.</li>
+</ul>
+
+<h2>5. Special cases: Meta's official route</h2>
+<p><b>For a personal assistant like AI Suraj, sections 1–3 work better:</b> it posts in your groups, messages you first, reads what you forward, and is set up in 15 minutes.</p>
+<p>Meta's official WhatsApp API (Cloud API) is best when strangers message the number:</p>
+<ul>
+<li>A business or community number the public writes to. The club's own number <a href="https://wa.me/917021474926">+91 70214 74926</a> runs this way; message it to see one working.</li>
+<li>Answering leads from Instagram or Facebook ads.</li>
+<li>Customer support or FAQ replies, bookings and order updates.</li>
+<li>Reminders to customers who opted in, sent as templates Meta approves.</li>
+</ul>
+<p>What it can't do: post in your existing groups, or message anyone first without a paid template. Setup takes 1–2 hours:</p>
+<ol>
+<li><a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a> → Create app → <i>Connect with customers through WhatsApp</i>.</li>
+<li>WhatsApp → API Setup: note the test number and token. Add your phone under <i>To</i>.</li>
+<li>Ask Claude Code for "a webhook server for the WhatsApp Cloud API that answers with Claude", and expose it with <code>cloudflared tunnel --url http://localhost:8000</code>.</li>
+<li>The API Setup token dies in 24 h. For a lasting one: Business settings → System users → Generate token with <code>whatsapp_business_messaging</code>.</li>
+</ol>
+
+<h2>6. Stuck?</h2>
+<p>Post in the club group: what you ran, the exact error, a screenshot. Someone will help.</p>
+
+<footer>Thane AI Club · <a href="../">surajlath.github.io/thaneaiclub</a> · Instagram <a href="https://instagram.com/thaneaiclub">@thaneaiclub</a><br>
+Sources: <a href="https://github.com/WhiskeySockets/Baileys">Baileys on GitHub</a>; <a href="https://docs.anthropic.com/en/docs/claude-code/overview">Claude Code docs</a>; Meta, <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started">WhatsApp Cloud API: Get Started</a>.</footer>
+</main>
+</body>
+</html>
